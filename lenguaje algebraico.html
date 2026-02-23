@@ -1,0 +1,855 @@
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenguaje Algebraico - 3º ESO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .hidden { display: none !important; }
+        .step-container { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .correct-input { border-color: #22c55e !important; background-color: #f0fdf4 !important; color: #15803d; font-weight: bold;}
+        .incorrect-input { border-color: #ef4444 !important; background-color: #fef2f2 !important; color: #b91c1c; }
+        .math { font-family: 'Courier New', Courier, monospace; font-weight: bold; color: #1e40af; }
+        
+        /* Estilos para fracciones matemáticas verticales */
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-size: 0.9em;
+            margin: 0 0.15rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #1e40af;
+        }
+        .math-frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 0.2rem;
+            line-height: 1.2;
+        }
+        .math-frac > span:last-child {
+            padding: 0 0.2rem;
+            line-height: 1.2;
+        }
+
+        .nav-tab { cursor: pointer; transition: all 0.2s; }
+        .nav-tab.active { background-color: #ffffff; color: #1d4ed8; border-bottom: 3px solid #1d4ed8; font-weight: bold; }
+        .nav-tab:hover:not(.active) { background-color: rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="text-gray-800 pb-20">
+
+    <!-- HEADER Y NAVEGACIÓN -->
+    <header id="main-header" class="bg-blue-700 text-white shadow-md sticky top-0 z-50 hidden">
+        <div class="p-4 flex justify-between items-center border-b border-blue-600">
+            <h1 class="text-xl font-bold"><i class="fas fa-square-root-variable mr-2"></i> Lenguaje Algebraico</h1>
+            <div class="flex items-center space-x-4">
+                <span id="header-name" class="font-semibold bg-blue-800 px-3 py-1 rounded-full text-sm"></span>
+            </div>
+        </div>
+        <nav class="flex overflow-x-auto text-sm no-scrollbar">
+            <div onclick="goToScreen(1)" id="tab-1" class="nav-tab active px-4 py-2 whitespace-nowrap">1. Monomios</div>
+            <div onclick="goToScreen(2)" id="tab-2" class="nav-tab px-4 py-2 whitespace-nowrap">2. Semejantes</div>
+            <div onclick="goToScreen(3)" id="tab-3" class="nav-tab px-4 py-2 whitespace-nowrap">3. Polinomios</div>
+            <div onclick="goToScreen(4)" id="tab-4" class="nav-tab px-4 py-2 whitespace-nowrap">4. Raíces</div>
+            <div onclick="goToScreen(5)" id="tab-5" class="nav-tab px-4 py-2 whitespace-nowrap">5. Operaciones</div>
+            <div onclick="goToScreen(6)" id="tab-6" class="nav-tab px-4 py-2 whitespace-nowrap">6. Factor Común</div>
+        </nav>
+    </header>
+
+    <main class="max-w-4xl mx-auto mt-8 px-4">
+
+        <!-- PANTALLA 0: LOGIN -->
+        <div id="screen-0" class="step-container bg-white rounded-xl shadow-lg p-8 max-w-md mx-auto text-center mt-20 border-t-4 border-blue-600">
+            <h1 class="text-3xl font-bold text-blue-700 mb-2">Lenguaje Algebraico</h1>
+            <h2 class="text-xl text-gray-500 mb-6">3º ESO - Práctica Interactiva</h2>
+            <div class="mb-4 text-left">
+                <label class="block text-gray-700 font-bold mb-2" for="student-name">Nombre y Apellidos</label>
+                <input type="text" id="student-name" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ej. Ana García">
+            </div>
+            <button onclick="startApp()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+                Comenzar <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+            <p id="login-error" class="text-red-500 text-sm mt-2 hidden">Por favor, introduce tu nombre para continuar.</p>
+        </div>
+
+        <!-- PANTALLA 1: MONOMIOS -->
+        <div id="screen-1" class="step-container hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4 border-b-2 border-blue-200 pb-2">1. Monomios</h2>
+                
+                <div class="bg-blue-50 p-4 rounded-lg mb-6 border-l-4 border-blue-500">
+                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-book mr-2"></i>Teoría</h3>
+                    <p class="mb-2">Un <strong>monomio</strong> es una expresión algebraica formada por el producto de un número y una o varias letras.</p>
+                    <ul class="list-disc ml-6 space-y-1 text-sm">
+                        <li><strong>Coeficiente:</strong> Es el número que multiplica a las letras (incluyendo su signo).</li>
+                        <li><strong>Parte literal:</strong> Son las letras con sus exponentes.</li>
+                        <li><strong>Grado:</strong> Es la suma de los exponentes de todas las letras de la parte literal.</li>
+                    </ul>
+                    <div class="mt-4 flex flex-col md:flex-row gap-4">
+                        <div class="bg-green-100 p-3 rounded flex-1 text-sm">
+                            <span class="font-bold text-green-700 block mb-1">✓ Ejemplos correctos:</span>
+                            <span class="math">3m²</span>, <span class="math">-5pq³</span>, <span class="math">a</span> (coeficiente 1), <span class="math">7</span> (grado 0).<br>
+                            Incluso con fracciones: <span class="math-frac"><span>3</span><span>4</span></span><span class="math">t</span>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded flex-1 text-sm">
+                            <span class="font-bold text-red-700 block mb-1">✗ No son monomios:</span>
+                            <span class="math">3m + 2</span> (es binomio), 
+                            <span class="math-frac"><span>5</span><span>p</span></span> (letra dividiendo), 
+                            <span class="math">2√a</span>,
+                            <span class="math">2<sup>t</sup></span> (exponente literal).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actividad 1.1 -->
+                <div class="mb-8 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h3 class="font-bold text-lg mb-2 text-blue-800"><i class="fas fa-check-square text-blue-500 mr-2"></i>Actividad 1.1: Identifica los monomios</h3>
+                    <p class="text-sm text-gray-600 mb-4">Selecciona las casillas de las expresiones que SÍ sean monomios.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4" id="s1-act1-grid"></div>
+                    <div id="s1-fb-1" class="mb-3 font-bold text-center hidden"></div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="correctAct1_1()" class="bg-blue-600 hover:bg-blue-700 text-white py-1 px-4 rounded text-sm font-bold">Corregir</button>
+                        <button onclick="resetAct1_1()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-1 px-4 rounded text-sm"><i class="fas fa-undo"></i> Reintentar</button>
+                        <button onclick="generateAct1_1()" class="bg-purple-600 hover:bg-purple-700 text-white py-1 px-4 rounded text-sm"><i class="fas fa-sync-alt mr-1"></i> Nuevo ejercicio</button>
+                    </div>
+                </div>
+
+                <!-- Actividad 1.2 -->
+                <div class="mb-6 border border-gray-200 rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2 text-blue-800"><i class="fas fa-keyboard text-blue-500 mr-2"></i>Actividad 1.2: Completa la tabla</h3>
+                    <div class="text-sm text-red-600 font-bold bg-red-50 p-2 rounded mb-3">
+                        <i class="fas fa-info-circle mr-1"></i> Instrucciones importantes:
+                        <ul class="list-disc ml-5 font-normal">
+                            <li>Para el exponente usa el símbolo <code>^</code> (ej: <code>m^2</code>) o escríbelo directamente (ej: <code>m²</code>).</li>
+                            <li><strong>Si hay varias letras, escríbelas en orden alfabético</strong> (ej: <code>ab^2c</code>, no <code>cb^2a</code>).</li>
+                            <li>Las <strong>fracciones</strong> escríbelas usando la barra <code>/</code>. Ejemplo: <code>3/4</code> o <code>-1/2</code>.</li>
+                            <li>Si no tiene parte literal, escribe un guion <code>-</code> o déjalo en blanco.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="overflow-x-auto mb-4">
+                        <table class="w-full text-left border-collapse min-w-max">
+                            <thead>
+                                <tr class="bg-gray-200">
+                                    <th class="p-2 border">Monomio</th>
+                                    <th class="p-2 border w-1/4">Coeficiente</th>
+                                    <th class="p-2 border w-1/4">Parte literal</th>
+                                    <th class="p-2 border w-1/6">Grado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="s1-act1_2-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div id="s1-fb-2" class="mb-3 font-bold text-center hidden"></div>
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="correctAct1_2()" class="bg-blue-600 hover:bg-blue-700 text-white py-1 px-4 rounded text-sm font-bold">Corregir Tabla</button>
+                            <button onclick="resetAct1_2()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-1 px-4 rounded text-sm"><i class="fas fa-undo"></i> Reintentar</button>
+                            <button onclick="generateAct1_2()" class="bg-purple-600 hover:bg-purple-700 text-white py-1 px-4 rounded text-sm"><i class="fas fa-sync-alt mr-1"></i> Nuevo ejercicio</button>
+                        </div>
+                        <button onclick="goToScreen(2)" class="bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2 px-4 rounded transition mt-2 md:mt-0">Siguiente <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: MONOMIOS SEMEJANTES -->
+        <div id="screen-2" class="step-container hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4 border-b-2 border-blue-200 pb-2">2. Monomios Semejantes</h2>
+                
+                <!-- TEORÍA -->
+                <div class="bg-blue-50 p-4 rounded-lg mb-6 border-l-4 border-blue-500">
+                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-book mr-2"></i>Teoría</h3>
+                    <p class="mb-2">Dos monomios son <strong>semejantes</strong> si tienen <strong>exactamente la misma parte literal</strong> (las mismas letras con los mismos exponentes).</p>
+                    <p class="mb-2 text-sm">El coeficiente no importa, solo nos fijamos en las letras.</p>
+                    <div class="bg-white p-3 rounded border border-blue-200 mt-2 text-sm">
+                        <p class="mb-1"><span class="text-green-600 font-bold">✓ Son semejantes:</span> <span class="math">3m²</span> y <span class="math">-5m²</span> (ambos tienen <span class="math">m²</span>).</p>
+                        <p><span class="text-red-600 font-bold">✗ NO son semejantes:</span> <span class="math">3p²</span> y <span class="math">3p³</span> (tienen distinto exponente).</p>
+                    </div>
+                </div>
+
+                <div class="mb-6 border border-gray-200 rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2 text-blue-800"><i class="fas fa-puzzle-piece text-blue-500 mr-2"></i>Actividad 2: Emparejar monomios</h3>
+                    <p class="text-sm text-gray-600 mb-4">Selecciona el monomio semejante en el desplegable de la derecha para cada monomio.</p>
+                    
+                    <div class="space-y-3 bg-gray-50 p-4 rounded border mb-4" id="s2-container"></div>
+                    <div id="s2-feedback" class="mb-3 font-bold text-center hidden"></div>
+                    
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div class="flex gap-2">
+                            <button onclick="correctScreen2()" class="bg-blue-600 hover:bg-blue-700 text-white py-1 px-4 rounded text-sm font-bold">Corregir</button>
+                            <button onclick="resetScreen2()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-1 px-4 rounded text-sm"><i class="fas fa-undo"></i> Reintentar</button>
+                            <button onclick="generateAct2()" class="bg-purple-600 hover:bg-purple-700 text-white py-1 px-4 rounded text-sm"><i class="fas fa-sync-alt mr-1"></i> Nuevo ejercicio</button>
+                        </div>
+                        <button onclick="goToScreen(3)" class="bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2 px-4 rounded transition mt-2 md:mt-0">Siguiente <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: POLINOMIOS -->
+        <div id="screen-3" class="step-container hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4 border-b-2 border-blue-200 pb-2">3. Polinomios</h2>
+                
+                <!-- TEORÍA -->
+                <div class="bg-blue-50 p-4 rounded-lg mb-6 border-l-4 border-blue-500">
+                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-book mr-2"></i>Teoría</h3>
+                    <p class="mb-2">Un <strong>polinomio</strong> es la suma o resta de varios monomios no semejantes.</p>
+                    <ul class="list-disc ml-6 space-y-1 text-sm mb-3">
+                        <li><strong>Grado:</strong> Es el mayor de los grados de todos sus monomios.</li>
+                        <li><strong>Coeficiente Principal:</strong> Es el coeficiente del monomio de mayor grado.</li>
+                        <li><strong>Término Independiente:</strong> Es el número que va sin letra (grado 0).</li>
+                    </ul>
+                    <div class="bg-white p-3 rounded border border-blue-200 text-sm">
+                        <p class="font-bold mb-1">Ejemplo: <span class="math text-lg ml-2">-3a⁴ + 5a² - a + 7</span></p>
+                        <p>Grado: <strong>4</strong> (por el término -3a⁴).</p>
+                        <p>Coeficiente Principal: <strong>-3</strong> (el número que acompaña a a⁴).</p>
+                        <p>Término Independiente: <strong>7</strong> (el número sin letra).</p>
+                    </div>
+                </div>
+
+                <div class="mb-6 border border-gray-200 rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2 text-blue-800"><i class="fas fa-pen text-blue-500 mr-2"></i>Actividad 3: Analiza los polinomios</h3>
+                    <p class="text-sm text-gray-600 mb-2">Observa detenidamente cada polinomio y completa los datos. ¡Cuidado, a veces no están ordenados!</p>
+                    <p class="text-sm text-red-600 font-bold bg-red-50 p-2 rounded mb-4"><i class="fas fa-info-circle mr-1"></i> Nota: Las fracciones deben expresarse con la barra (ej: 3/4 o -1/2). Si no hay término independiente, escribe "0".</p>
+
+                    <div class="space-y-4 mb-4" id="poly-container"></div>
+                    <div id="s3-feedback" class="mb-3 font-bold text-center hidden"></div>
+                    
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="correctScreen3()" class="bg-blue-600 hover:bg-blue-700 text-white py-1 px-4 rounded text-sm font-bold">Corregir</button>
+                            <button onclick="resetScreen3()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-1 px-4 rounded text-sm"><i class="fas fa-undo"></i> Reintentar</button>
+                            <button onclick="generateAct3()" class="bg-purple-600 hover:bg-purple-700 text-white py-1 px-4 rounded text-sm"><i class="fas fa-sync-alt mr-1"></i> Nuevo ejercicio</button>
+                        </div>
+                        <button onclick="goToScreen(4)" class="bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2 px-4 rounded transition mt-2 md:mt-0">Siguiente <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 4: RAÍCES -->
+        <div id="screen-4" class="step-container hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4 border-b-2 border-blue-200 pb-2">4. Raíces de un Polinomio</h2>
+                
+                <!-- TEORÍA -->
+                <div class="bg-blue-50 p-4 rounded-lg mb-6 border-l-4 border-blue-500">
+                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-book mr-2"></i>Teoría</h3>
+                    <p class="mb-2">El <strong>valor numérico</strong> de un polinomio <span class="math">P(m)</span> para <span class="math">m=a</span> se obtiene sustituyendo la letra por el número 'a' y operando.</p>
+                    <p class="mb-2">Si al sustituir el resultado final es <strong>cero</strong>, decimos que ese número 'a' es una <strong>raíz</strong> del polinomio.</p>
+                    <div class="bg-white p-3 rounded border border-blue-200 text-sm">
+                        <p class="font-bold text-blue-800 mb-1">Ejemplo con P(t) = t² - 4:</p>
+                        <ul class="list-disc ml-5">
+                            <li>Para <span class="math">t = 3</span> ➔ <span class="math">P(3) = 3² - 4 = 9 - 4 = 5</span> (NO es raíz porque no da 0).</li>
+                            <li>Para <span class="math">t = 2</span> ➔ <span class="math">P(2) = 2² - 4 = 4 - 4 = 0</span> (<strong>SÍ es raíz</strong>).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Zona de pruebas interactiva -->
+                <div class="bg-yellow-50 p-4 rounded-lg mb-6 border border-yellow-300">
+                    <h3 class="font-bold mb-2 text-yellow-800"><i class="fas fa-laptop-code mr-2"></i>Zona de Pruebas Automática</h3>
+                    <p class="text-sm mb-2 text-gray-700">Introduce un número para comprobar si es raíz de <span class="math bg-white px-1 rounded">P(m) = m² - 5m + 6</span>.</p>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold text-lg">m = </span>
+                        <input type="number" id="demo-root-input" class="w-24 p-1 border border-gray-400 rounded text-center focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="testRootDemo()" class="bg-yellow-500 text-white px-4 py-1 rounded shadow hover:bg-yellow-600 transition font-bold">Probar</button>
+                    </div>
+                    <p id="demo-root-result" class="mt-3 font-bold text-lg bg-white p-2 rounded min-h-[40px] hidden"></p>
+                </div>
+
+                <!-- Actividad 4 -->
+                <div class="mb-6 border border-gray-200 rounded-lg p-4">
+                    <h3 class="font-bold text-xl mb-2 text-blue-800"><i class="fas fa-check-circle text-blue-500 mr-2"></i>Actividad 4: Resuelve en tu cuaderno</h3>
+                    <div class="bg-red-50 text-red-700 border border-red-200 p-2 rounded mb-4 font-bold text-sm flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-2 text-lg"></i>
+                        <span>¡ATENCIÓN! Debes realizar los cálculos completos (sustituir y operar) en tu cuaderno antes de marcar la respuesta aquí.</span>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4" id="s4-container"></div>
+                    <div id="s4-feedback" class="mb-3 font-bold text-center hidden"></div>
+                    
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div class="flex gap-2">
+                            <button onclick="correctScreen4()" class="bg-blue-600 hover:bg-blue-700 text-white py-1 px-4 rounded text-sm font-bold">Corregir</button>
+                            <button onclick="resetScreen4()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-1 px-4 rounded text-sm"><i class="fas fa-undo"></i> Reintentar</button>
+                            <button onclick="generateAct4()" class="bg-purple-600 hover:bg-purple-700 text-white py-1 px-4 rounded text-sm"><i class="fas fa-sync-alt mr-1"></i> Nuevo ejercicio</button>
+                        </div>
+                        <button onclick="goToScreen(5)" class="bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2 px-4 rounded transition mt-2 md:mt-0">Siguiente <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 5: OPERACIONES -->
+        <div id="screen-5" class="step-container hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4 border-b-2 border-blue-200 pb-2">5. Operaciones con Polinomios</h2>
+                
+                <p class="text-sm text-gray-800 mb-4 bg-yellow-50 p-3 rounded border border-yellow-200 shadow-sm"><i class="fas fa-keyboard text-yellow-600 mr-2 text-lg"></i> <strong>Instrucciones generales:</strong> Resuelve en tu cuaderno. Escribe la respuesta final sin espacios. Usa el símbolo <code>^</code> para potencias (ej: <code>m^2</code>). <strong>¡Ojo! Usa la misma letra que aparece en el ejercicio (m, p, a, etc.).</strong> Ordena de mayor a menor grado.</p>
+
+                <!-- 5.1 Suma y Resta -->
+                <div class="mb-8 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h3 class="font-bold text-xl mb-2 text-blue-800">Actividad 5.1: Suma y Resta</h3>
+                    <div class="bg-white p-3 rounded border border-gray-200 text-sm mb-4">
+                        <p class="mb-1"><strong>Teoría:</strong> Para sumar o restar, solo agrupamos <strong>monomios semejantes</strong>. Cuidado con los signos menos delante de paréntesis, cambian el signo del interior.</p>
+                        <p><strong>Ejemplo:</strong> <span class="math">(2p² + 3p) - (p² - p)</span> = <span class="math">2p² + 3p - p² + p</span> = <span class="math font-bold text-blue-700">p² + 4p</span></p>
+                    </div>
+                    <div class="space-y-3" id="s5-1-container"></div>
+                </div>
+
+                <!-- 5.2 Monomio por Polinomio -->
+                <div class="mb-8 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h3 class="font-bold text-xl mb-2 text-blue-800">Actividad 5.2: Monomio por Polinomio</h3>
+                    <div class="bg-white p-3 rounded border border-gray-200 text-sm mb-4">
+                        <p class="mb-1"><strong>Teoría:</strong> Se aplica la <strong>propiedad distributiva</strong>. El monomio de fuera multiplica a <strong>todos y cada uno</strong> de los términos de dentro del paréntesis.</p>
+                        <p><strong>Ejemplo:</strong> <span class="math">2a · (a² - 3a + 1)</span> = <span class="math">(2a·a²) - (2a·3a) + (2a·1)</span> = <span class="math font-bold text-blue-700">2a³ - 6a² + 2a</span></p>
+                    </div>
+                    <div class="space-y-3" id="s5-2-container"></div>
+                </div>
+
+                <!-- 5.3 Polinomio por Polinomio -->
+                <div class="mb-6 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h3 class="font-bold text-xl mb-2 text-blue-800">Actividad 5.3: Polinomio por Polinomio</h3>
+                    <div class="bg-white p-3 rounded border border-gray-200 text-sm mb-4">
+                        <p class="mb-1"><strong>Teoría:</strong> Se multiplica <strong>cada término</strong> del primer polinomio por <strong>todos los términos</strong> del segundo. Al final, se agrupan los semejantes.</p>
+                        <p><strong>Ejemplo:</strong> <span class="math">(t + 2) · (t - 3)</span> = <span class="math">t² - 3t + 2t - 6</span> = <span class="math font-bold text-blue-700">t² - t - 6</span></p>
+                    </div>
+                    <div class="space-y-3" id="s5-3-container"></div>
+                </div>
+
+                <div id="s5-feedback" class="mb-4 font-bold text-center hidden mt-4"></div>
+                
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="correctScreen5()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-sm">Corregir Todo (5.1 a 5.3)</button>
+                        <button onclick="resetScreen5()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded text-sm"><i class="fas fa-undo"></i> Reintentar</button>
+                        <button onclick="generateAct5()" class="bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded text-sm"><i class="fas fa-sync-alt mr-1"></i> Nuevos ejercicios</button>
+                    </div>
+                    <button onclick="goToScreen(6)" class="bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2 px-4 rounded transition mt-2 md:mt-0">Siguiente <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 6: FACTOR COMÚN -->
+        <div id="screen-6" class="step-container hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4 border-b-2 border-blue-200 pb-2">6. Extracción de Factor Común</h2>
+                
+                <!-- TEORÍA -->
+                <div class="bg-blue-50 p-4 rounded-lg mb-6 border-l-4 border-blue-500">
+                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-book mr-2"></i>Teoría: ¿Qué es sacar factor común?</h3>
+                    <p class="mb-2 text-sm">Es la operación inversa a la distributiva. Extraemos lo máximo posible que se repita en <strong>todos</strong> los términos.</p>
+                    <ul class="list-disc ml-6 space-y-1 text-sm mb-3">
+                        <li><strong>Números:</strong> Sacamos el Máximo Común Divisor (M.C.D.).</li>
+                        <li><strong>Letras:</strong> Sacamos las letras repetidas con el <strong>menor exponente</strong>.</li>
+                    </ul>
+                </div>
+
+                <!-- Explicación visual interactiva -->
+                <div class="bg-white border border-gray-300 p-4 rounded-lg shadow-sm mb-6 relative">
+                    <div class="absolute top-2 right-2">
+                        <button onclick="nextExample6()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold py-1 px-3 rounded text-sm transition border border-indigo-300">
+                            <i class="fas fa-step-forward mr-1"></i> Otro ejemplo
+                        </button>
+                    </div>
+                    <p class="mb-2 text-gray-500 text-sm font-sans text-left uppercase font-bold tracking-wide">Paso a paso visual (Ejemplo <span id="ex6-counter">1</span>/4):</p>
+                    <div id="ex6-content" class="text-center font-mono text-lg transition-opacity duration-300">
+                        <!-- El contenido cambia dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Actividad 6 -->
+                <div class="mb-6 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h3 class="font-bold text-xl mb-2 text-blue-800"><i class="fas fa-edit mr-2 text-blue-500"></i>Actividad 6: Extrae factor común</h3>
+                    <p class="text-sm text-gray-600 mb-4">Formato: <code>Factor(Resto)</code> sin espacios. Ejemplo: <code>2m(m-1)</code>. <strong class="text-red-600">¡Usa la misma letra del enunciado!</strong> Si sacas todo el término escribe un '1'.</p>
+                    
+                    <div class="space-y-4 max-w-2xl mx-auto mb-4" id="s6-container"></div>
+                    <div id="s6-feedback" class="mb-3 font-bold text-center hidden"></div>
+                    
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="correctScreen6()" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 font-bold rounded text-sm">Corregir</button>
+                            <button onclick="resetScreen6()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded text-sm"><i class="fas fa-undo"></i> Reintentar</button>
+                            <button onclick="generateAct6()" class="bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded text-sm"><i class="fas fa-sync-alt mr-1"></i> Nuevo ejercicio</button>
+                        </div>
+                        <button onclick="showFinalScreen()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm transition mt-2 md:mt-0"><i class="fas fa-flag-checkered mr-2"></i> Finalizar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 7: FINAL -->
+        <div id="screen-7" class="step-container hidden">
+            <div class="bg-white rounded-xl shadow-lg p-10 text-center border-t-8 border-green-500 mt-10 max-w-lg mx-auto">
+                <i class="fas fa-check-circle text-6xl text-green-500 mb-4"></i>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">¡Misión Cumplida!</h1>
+                <h2 id="final-name" class="text-2xl text-blue-600 font-semibold mb-4"></h2>
+                <p class="text-gray-600 mb-8 text-lg">Has recorrido todas las secciones de práctica. Recuerda que puedes volver a cualquier pestaña del menú superior si necesitas repasar algún concepto.</p>
+                <button onclick="location.reload()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg transition duration-200">
+                    <i class="fas fa-redo mr-2"></i> Volver al inicio
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- BASE DE DATOS Y ESTADO GLOBAL ---
+        const state = { name: '', currentEx6: 0 };
+        const answers = {};
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // --- DATOS MODIFICADOS PARA INCLUIR DIVERSIDAD DE LETRAS ---
+        const data = {
+            act1_1: [
+                { text: "3m²", isM: true }, { text: "4p", isM: true }, { text: "-7", isM: true },
+                { text: "a³b²", isM: true }, { text: "0.5t²", isM: true }, { text: "<span class='math-frac'><span>3</span><span>4</span></span>x", isM: true },
+                { text: "-y", isM: true }, { text: "12p²qr", isM: true },
+                { text: "<span class='math-frac'><span>5</span><span>m</span></span>", isM: false }, { text: "2√a", isM: false },
+                { text: "b + 2", isM: false }, { text: "2<sup>t</sup>", isM: false }, { text: "3/q²", isM: false },
+                { text: "4m - 1", isM: false }, { text: "p³ + p", isM: false }
+            ],
+            act1_2_fracs: [
+                { html: "<span class='math-frac'><span>1</span><span>2</span></span>p²", c: ['1/2'], l: ['p^2', 'p²'], g: ['2'] },
+                { html: "<span class='math-frac'><span>-3</span><span>4</span></span>at³", c: ['-3/4'], l: ['at^3', 'at³'], g: ['4'] },
+                { html: "<span class='math-frac'><span>5</span><span>3</span></span>m²np³", c: ['5/3'], l: ['m^2np^3', 'm²np³'], g: ['6'] },
+                { html: "<span class='math-frac'><span>2</span><span>5</span></span>ab²c", c: ['2/5'], l: ['ab^2c', 'ab²c'], g: ['4'] }
+            ],
+            act1_2_norms: [
+                { html: "4pqr", c: ['4', '+4'], l: ['pqr'], g: ['3'] },
+                { html: "-m²n³t", c: ['-1'], l: ['m^2n^3t', 'm²n³t'], g: ['6'] },
+                { html: "5a³b²c³", c: ['5', '+5'], l: ['a^3b^2c^3', 'a³b²c³'], g: ['8'] },
+                { html: "-t", c: ['-1'], l: ['t'], g: ['1'] },
+                { html: "2x⁴y²", c: ['2', '+2'], l: ['x^4y^2', 'x⁴y²'], g: ['6'] },
+                { html: "-3ab³", c: ['-3'], l: ['ab^3', 'ab³'], g: ['4'] },
+                { html: "10", c: ['10', '+10'], l: ['-', '', 'ninguna', '0'], g: ['0'] }
+            ],
+            act2: [
+                { m1: "4m²", m2: "-m²" }, { m1: "-2pq", m2: "7pq" }, { m1: "a", m2: "-3a" },
+                { m1: "8t³", m2: "5t³" }, { m1: "b⁴", m2: "2b⁴" }, { m1: "-5y", m2: "y" },
+                { m1: "3m²n", m2: "-m²n" }, { m1: "12c", m2: "c" }
+            ],
+            act3: [
+                [
+                    { text: "3m³ - 2m + 5", g: "3", c: "3", t: "5" },
+                    { text: "<span class='math-frac'><span>3</span><span>4</span></span>p² - p + 1", g: "2", c: "3/4", t: "1" },
+                    { text: "a⁴ - 3a² + 2", g: "4", c: "1", t: "2" },
+                    { text: "5t³ + 2t² - t", g: "3", c: "5", t: "0" },
+                    { text: "-2q + 4 + 3q³ - q²", g: "3", c: "3", t: "4" },
+                    { text: "2b⁴ - 2b⁴ + b³ - 7", g: "3", c: "1", t: "-7" }
+                ],
+                [
+                    { text: "<span class='math-frac'><span>-2</span><span>3</span></span>m² + 5", g: "2", c: "-2/3", t: "5" },
+                    { text: "p³ - p + 8", g: "3", c: "1", t: "8" },
+                    { text: "4a² - 9", g: "2", c: "4", t: "-9" },
+                    { text: "3 - t + t⁴", g: "4", c: "1", t: "3" },
+                    { text: "q³ + 2q² - q³ + 5", g: "2", c: "2", t: "5" },
+                    { text: "b⁵ + b", g: "5", c: "1", t: "0" }
+                ]
+            ],
+            act4: [
+                [
+                    { p: "P(m) = m³ - m", r: "m = 1", ans: "yes" }, { p: "Q(a) = a² + 2a + 1", r: "a = -1", ans: "yes" },
+                    { p: "R(t) = t⁴ - 16", r: "t = 0", ans: "no" }, { p: "S(p) = p³ - 3p² + 4", r: "p = 2", ans: "yes" }
+                ],
+                [
+                    { p: "P(b) = b² - 9", r: "b = 3", ans: "yes" }, { p: "Q(q) = q² + 4", r: "q = -2", ans: "no" },
+                    { p: "R(m) = m³ - 1", r: "m = 1", ans: "yes" }, { p: "S(t) = t³ + t²", r: "t = 0", ans: "yes" }
+                ]
+            ],
+            act5: [
+                {
+                    s: [
+                        { q: "(4m³ - 2m² + 5m - 1) + (m³ + 2m² - 3m + 4) =", a: ['5m^3+2m+3', '5m³+2m+3'] },
+                        { q: "(3p⁴ - p³ + 2p - 5) - (p⁴ - p³ + p - 1) =", a: ['2p^4+p-4', '2p⁴+p-4'] }
+                    ],
+                    m: [
+                        { q: "3a² · (a³ - 2a² + 4a) =", a: ['3a^5-6a^4+12a^3', '3a⁵-6a⁴+12a³'] },
+                        { q: "-2t · (3t² - 5t + 7) =", a: ['-6t^3+10t^2-14t', '-6t³+10t²-14t'] }
+                    ],
+                    p: [
+                        { q: "(b - 2) · (b² + 3b - 1) =", a: ['b^3+b^2-7b+2', 'b³+b²-7b+2'] },
+                        { q: "(2q + 1) · (q³ - q + 4) =", a: ['2q^4+q^3-2q^2+7q+4', '2q⁴+q³-2q²+7q+4'] }
+                    ]
+                },
+                {
+                    s: [
+                        { q: "(2m³ - m² + 3) + (m³ + m² - m) =", a: ['3m^3-m+3', '3m³-m+3'] },
+                        { q: "(p⁴ - 2p³ + p) - (p⁴ + p³ - 2) =", a: ['-3p^3+p+2', '-3p³+p+2'] }
+                    ],
+                    m: [
+                        { q: "2a² · (a² - 3a + 1) =", a: ['2a^4-6a^3+2a^2', '2a⁴-6a³+2a²'] },
+                        { q: "-3t · (2t² + t - 4) =", a: ['-6t^3-3t^2+12t', '-6t³-3t²+12t'] }
+                    ],
+                    p: [
+                        { q: "(b + 3) · (b² - 2b + 1) =", a: ['b^3+b^2-5b+3', 'b³+b²-5b+3'] },
+                        { q: "(2q - 1) · (q² + q + 2) =", a: ['2q^3+q^2+3q-2', '2q³+q²+3q-2'] }
+                    ]
+                }
+            ],
+            act6: [
+                [
+                    { q: "4m³ - 8m² =", a: ['4m^2(m-2)', '4m²(m-2)'] },
+                    { q: "15p⁴ - 5p³ + 10p² =", a: ['5p^2(3p^2-p+2)', '5p²(3p²-p+2)'] },
+                    { q: "a⁴ + a³ - a² =", a: ['a^2(a^2+a-1)', 'a²(a²+a-1)'] },
+                    { q: "6t³ - 9t² + 3t =", a: ['3t(2t^2-3t+1)', '3t(2t²-3t+1)'] }
+                ],
+                [
+                    { q: "3m³ + 6m² =", a: ['3m^2(m+2)', '3m²(m+2)'] },
+                    { q: "10p⁵ - 5p⁴ + 15p³ =", a: ['5p^3(2p^2-p+3)', '5p³(2p²-p+3)'] },
+                    { q: "2a⁴ - 2a³ + 2a² =", a: ['2a^2(a^2-a+1)', '2a²(a²-a+1)'] },
+                    { q: "8t³ + 12t² - 4t =", a: ['4t(2t^2+3t-1)', '4t(2t²+3t-1)'] }
+                ]
+            ],
+            ex6_visuals: [
+                `
+                <div class="math text-black mb-3 text-xl bg-gray-50 py-2 rounded">6x³ + 9x² - 3x</div>
+                <p class="text-sm font-sans mb-1 text-gray-600 text-left"><i class="fas fa-search text-blue-400 mr-1"></i> Factor común: M.C.D.(6,9,3)=<span class="font-bold text-red-600">3</span>, Letra repetida menor exp=<span class="font-bold text-red-600">x</span>. Total: <span class="font-bold text-red-600">3x</span></p>
+                <div class="math mb-3 bg-red-50 py-2 rounded text-lg">= <span class="text-red-600 font-bold">3x</span>·(2x²) + <span class="text-red-600 font-bold">3x</span>·(3x) - <span class="text-red-600 font-bold">3x</span>·(1)</div>
+                <div class="math text-xl font-bold p-2 bg-green-50 text-green-800 rounded border border-green-200"><span class="text-red-600">3x</span> ( 2x² + 3x - 1 )</div>
+                `,
+                `
+                <div class="math text-black mb-3 text-xl bg-gray-50 py-2 rounded">10m⁴ - 5m²</div>
+                <p class="text-sm font-sans mb-1 text-gray-600 text-left"><i class="fas fa-search text-blue-400 mr-1"></i> Factor común: M.C.D.(10,5)=<span class="font-bold text-red-600">5</span>, Letra menor exp=<span class="font-bold text-red-600">m²</span>. Total: <span class="font-bold text-red-600">5m²</span></p>
+                <div class="math mb-3 bg-red-50 py-2 rounded text-lg">= <span class="text-red-600 font-bold">5m²</span>·(2m²) - <span class="text-red-600 font-bold">5m²</span>·(1)</div>
+                <div class="math text-xl font-bold p-2 bg-green-50 text-green-800 rounded border border-green-200"><span class="text-red-600">5m²</span> ( 2m² - 1 )</div>
+                `,
+                `
+                <div class="math text-black mb-3 text-xl bg-gray-50 py-2 rounded">p³ + p² + p</div>
+                <p class="text-sm font-sans mb-1 text-gray-600 text-left"><i class="fas fa-search text-blue-400 mr-1"></i> Factor común: Coeficiente=1, Letra menor exp=<span class="font-bold text-red-600">p</span>. Total: <span class="font-bold text-red-600">p</span></p>
+                <div class="math mb-3 bg-red-50 py-2 rounded text-lg">= <span class="text-red-600 font-bold">p</span>·(p²) + <span class="text-red-600 font-bold">p</span>·(p) + <span class="text-red-600 font-bold">p</span>·(1)</div>
+                <div class="math text-xl font-bold p-2 bg-green-50 text-green-800 rounded border border-green-200"><span class="text-red-600">p</span> ( p² + p + 1 )</div>
+                `,
+                `
+                <div class="math text-black mb-3 text-xl bg-gray-50 py-2 rounded">12a⁵ - 8a³</div>
+                <p class="text-sm font-sans mb-1 text-gray-600 text-left"><i class="fas fa-search text-blue-400 mr-1"></i> Factor común: M.C.D.(12,8)=<span class="font-bold text-red-600">4</span>, Letra menor exp=<span class="font-bold text-red-600">a³</span>. Total: <span class="font-bold text-red-600">4a³</span></p>
+                <div class="math mb-3 bg-red-50 py-2 rounded text-lg">= <span class="text-red-600 font-bold">4a³</span>·(3a²) - <span class="text-red-600 font-bold">4a³</span>·(2)</div>
+                <div class="math text-xl font-bold p-2 bg-green-50 text-green-800 rounded border border-green-200"><span class="text-red-600">4a³</span> ( 3a² - 2 )</div>
+                `
+            ]
+        };
+
+        // --- FUNCIONES COMUNES ---
+        function startApp() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if(nameInput === '') { document.getElementById('login-error').classList.remove('hidden'); return; }
+            state.name = nameInput;
+            document.getElementById('header-name').innerText = state.name;
+            document.getElementById('main-header').classList.remove('hidden');
+            document.getElementById('screen-0').classList.add('hidden');
+            
+            generateAct1_1(); generateAct1_2(); generateAct2();
+            generateAct3(); generateAct4(); generateAct5(); 
+            loadExample6(); generateAct6(); 
+            
+            goToScreen(1);
+        }
+
+        function goToScreen(num) {
+            for(let i=1; i<=7; i++) {
+                let el = document.getElementById('screen-'+i);
+                if(el) el.classList.add('hidden');
+                let tab = document.getElementById('tab-'+i);
+                if(tab) tab.classList.remove('active');
+            }
+            document.getElementById('screen-'+num).classList.remove('hidden');
+            let activeTab = document.getElementById('tab-'+num);
+            if(activeTab) activeTab.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function normalizeStr(str) { return str ? str.replace(/\s+/g, '').toLowerCase() : ""; }
+        
+        function checkInputValidAnswers(inputId, validArr) {
+            let el = document.getElementById(inputId);
+            let val = normalizeStr(el.value);
+            let isCorrect = validArr.some(ans => val === normalizeStr(ans));
+            el.classList.remove('correct-input', 'incorrect-input');
+            if(val === '') return false;
+            if(isCorrect) { el.classList.add('correct-input'); el.disabled = true; return true; } 
+            else { el.classList.add('incorrect-input'); return false; }
+        }
+
+        function resetInput(inputId) {
+            let el = document.getElementById(inputId);
+            if(el) { el.value = ''; el.disabled = false; el.classList.remove('correct-input', 'incorrect-input'); }
+        }
+
+        function showFeedback(id, allCorrect) {
+            let el = document.getElementById(id);
+            el.classList.remove('hidden', 'text-green-700', 'text-red-700', 'bg-green-100', 'bg-red-100');
+            el.classList.add('p-2', 'rounded');
+            if(allCorrect) { el.innerHTML = `<i class="fas fa-check-circle mr-1"></i> ¡Todo correcto! Excelente.`; el.classList.add('text-green-700', 'bg-green-100'); } 
+            else { el.innerHTML = `<i class="fas fa-times-circle mr-1"></i> Hay errores, revisa los recuadros en rojo.`; el.classList.add('text-red-700', 'bg-red-100'); }
+        }
+        function hideFeedback(id) { let el = document.getElementById(id); if(el) el.classList.add('hidden'); }
+
+        // --- PANTALLA 1.1 ---
+        function generateAct1_1() {
+            let items = shuffle([...data.act1_1]).slice(0, 10);
+            answers.act1_1 = items;
+            let grid = document.getElementById('s1-act1-grid');
+            grid.innerHTML = items.map((expr, idx) => `
+                <div class="flex items-center p-2 border rounded bg-white hover:bg-gray-100 transition shadow-sm">
+                    <input type="checkbox" id="s1-chk-${idx}" class="w-5 h-5 mr-2 text-blue-600 rounded">
+                    <label for="s1-chk-${idx}" class="math flex-grow cursor-pointer text-center text-lg">${expr.text}</label>
+                </div>
+            `).join('');
+            hideFeedback('s1-fb-1');
+        }
+        function correctAct1_1() {
+            let allCorrect = true;
+            answers.act1_1.forEach((expr, i) => {
+                let chk = document.getElementById('s1-chk-'+i);
+                let lbl = chk.nextElementSibling;
+                chk.disabled = true;
+                if(chk.checked === expr.isM) { lbl.classList.add('text-green-600'); lbl.classList.remove('text-red-600', 'line-through'); } 
+                else { lbl.classList.add('text-red-600', 'line-through'); lbl.classList.remove('text-green-600'); allCorrect = false; }
+            });
+            showFeedback('s1-fb-1', allCorrect);
+        }
+        function resetAct1_1() {
+            answers.act1_1.forEach((_, i) => {
+                let chk = document.getElementById('s1-chk-'+i);
+                chk.disabled = false; chk.checked = false;
+                chk.nextElementSibling.classList.remove('text-green-600', 'text-red-600', 'line-through');
+            });
+            hideFeedback('s1-fb-1');
+        }
+
+        // --- PANTALLA 1.2 ---
+        function generateAct1_2() {
+            let fracs = shuffle([...data.act1_2_fracs]).slice(0, 1);
+            let norms = shuffle([...data.act1_2_norms]).slice(0, 5);
+            answers.act1_2 = shuffle([...fracs, ...norms]);
+            
+            let tbody = document.getElementById('s1-act1_2-tbody');
+            tbody.innerHTML = answers.act1_2.map((item, idx) => `
+                <tr>
+                    <td class="p-2 border math bg-gray-50 text-center">${item.html}</td>
+                    <td class="p-2 border"><input type="text" id="s1-t${idx}-c" class="w-full border p-1 text-center rounded"></td>
+                    <td class="p-2 border"><input type="text" id="s1-t${idx}-l" class="w-full border p-1 text-center rounded" placeholder="${item.g[0]==='0'?'-':''}"></td>
+                    <td class="p-2 border"><input type="text" id="s1-t${idx}-g" class="w-full border p-1 text-center rounded"></td>
+                </tr>
+            `).join('');
+            hideFeedback('s1-fb-2');
+        }
+        function correctAct1_2() {
+            let allC = true;
+            answers.act1_2.forEach((item, idx) => {
+                if(!checkInputValidAnswers(`s1-t${idx}-c`, item.c)) allC = false;
+                if(!checkInputValidAnswers(`s1-t${idx}-l`, item.l)) allC = false;
+                if(!checkInputValidAnswers(`s1-t${idx}-g`, item.g)) allC = false;
+            });
+            showFeedback('s1-fb-2', allC);
+        }
+        function resetAct1_2() {
+            answers.act1_2.forEach((_, idx) => { resetInput(`s1-t${idx}-c`); resetInput(`s1-t${idx}-l`); resetInput(`s1-t${idx}-g`); });
+            hideFeedback('s1-fb-2');
+        }
+
+        // --- PANTALLA 2 ---
+        function generateAct2() {
+            let pairs = shuffle([...data.act2]).slice(0, 4);
+            answers.act2 = pairs;
+            let options = shuffle(pairs.map(p => p.m2));
+            
+            let container = document.getElementById('s2-container');
+            container.innerHTML = pairs.map((p, i) => `
+                <div class="flex items-center justify-between max-w-md mx-auto">
+                    <span class="math text-xl w-1/3 text-right pr-4">${p.m1}</span>
+                    <i class="fas fa-link text-gray-400"></i>
+                    <select id="s2-sel-${i}" class="w-1/2 ml-4 p-2 border rounded focus:ring-2 focus:ring-blue-400">
+                        <option value="">-- Selecciona --</option>
+                        ${options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+            hideFeedback('s2-feedback');
+        }
+        function correctScreen2() {
+            let allC = true;
+            answers.act2.forEach((p, i) => {
+                let el = document.getElementById('s2-sel-'+i);
+                el.classList.remove('correct-input', 'incorrect-input');
+                if(el.value === p.m2) { el.classList.add('correct-input'); el.disabled = true; } 
+                else { el.classList.add('incorrect-input'); allC = false; }
+            });
+            showFeedback('s2-feedback', allC);
+        }
+        function resetScreen2() {
+            answers.act2.forEach((_, i) => {
+                let el = document.getElementById('s2-sel-'+i);
+                el.disabled = false; el.value = ''; el.classList.remove('correct-input', 'incorrect-input');
+            });
+            hideFeedback('s2-feedback');
+        }
+
+        // --- PANTALLA 3 ---
+        function generateAct3() {
+            let set = data.act3[Math.floor(Math.random() * data.act3.length)];
+            answers.act3 = set;
+            let container = document.getElementById('poly-container');
+            container.innerHTML = set.map((p, i) => `
+                <div class="p-3 bg-white rounded border border-gray-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="math text-lg bg-gray-50 px-2 py-1 border rounded min-w-[180px] text-center">${p.text}</div>
+                    <div class="flex gap-2 text-sm justify-center">
+                        <div class="flex flex-col"><label class="text-xs text-gray-500 font-bold mb-1">Grado</label><input type="text" id="s3-g-${i}" class="w-14 p-1 border rounded text-center"></div>
+                        <div class="flex flex-col"><label class="text-xs text-gray-500 font-bold mb-1">C. Ppal.</label><input type="text" id="s3-c-${i}" class="w-14 p-1 border rounded text-center"></div>
+                        <div class="flex flex-col"><label class="text-xs text-gray-500 font-bold mb-1">T. Indep.</label><input type="text" id="s3-t-${i}" class="w-14 p-1 border rounded text-center"></div>
+                    </div>
+                </div>
+            `).join('');
+            hideFeedback('s3-feedback');
+        }
+        function correctScreen3() {
+            let allC = true;
+            answers.act3.forEach((p, i) => {
+                if(!checkInputValidAnswers(`s3-g-${i}`, [p.g])) allC = false;
+                if(!checkInputValidAnswers(`s3-c-${i}`, [p.c, `+${p.c}`])) allC = false;
+                if(!checkInputValidAnswers(`s3-t-${i}`, [p.t, `+${p.t}`])) allC = false;
+            });
+            showFeedback('s3-feedback', allC);
+        }
+        function resetScreen3() {
+            answers.act3.forEach((_, i) => { resetInput(`s3-g-${i}`); resetInput(`s3-c-${i}`); resetInput(`s3-t-${i}`); });
+            hideFeedback('s3-feedback');
+        }
+
+        // --- PANTALLA 4 ---
+        function testRootDemo() {
+            let valStr = document.getElementById('demo-root-input').value;
+            let el = document.getElementById('demo-root-result');
+            if(valStr === '') { el.classList.add('hidden'); return; }
+            let x = parseFloat(valStr); let res = (x*x) - (5*x) + 6;
+            el.classList.remove('hidden');
+            if(res === 0) el.innerHTML = `P(${x}) = (${x})² - 5(${x}) + 6 = 0 <i class="fas fa-check text-green-600 ml-2"></i> <span class="text-green-600">¡ES RAÍZ!</span>`;
+            else el.innerHTML = `P(${x}) = (${x})² - 5(${x}) + 6 = ${res} <i class="fas fa-times text-red-600 ml-2"></i> <span class="text-red-600">No es raíz.</span>`;
+        }
+        function generateAct4() {
+            let set = data.act4[Math.floor(Math.random() * data.act4.length)];
+            answers.act4 = set;
+            let container = document.getElementById('s4-container');
+            container.innerHTML = set.map((q, i) => `
+                <div class="p-3 bg-gray-50 rounded border flex flex-col md:flex-row md:items-center justify-between">
+                    <div><span class="math text-lg">${q.p}</span> <span class="ml-4 text-gray-600 font-bold">¿Es raíz ${q.r}?</span></div>
+                    <select id="s4-q${i}" class="mt-2 md:mt-0 p-2 border rounded bg-white w-full md:w-auto focus:ring-2 focus:ring-blue-400">
+                        <option value="">-- Selecciona --</option><option value="yes">Sí es raíz</option><option value="no">No es raíz</option>
+                    </select>
+                </div>
+            `).join('');
+            hideFeedback('s4-feedback');
+        }
+        function correctScreen4() {
+            let allC = true;
+            answers.act4.forEach((q, i) => {
+                let el = document.getElementById('s4-q'+i);
+                el.classList.remove('correct-input', 'incorrect-input');
+                if(el.value === q.ans) { el.classList.add('correct-input'); el.disabled = true; } 
+                else { el.classList.add('incorrect-input'); allC = false; }
+            });
+            showFeedback('s4-feedback', allC);
+        }
+        function resetScreen4() {
+            answers.act4.forEach((_, i) => {
+                let el = document.getElementById('s4-q'+i);
+                el.disabled = false; el.value = ''; el.classList.remove('correct-input', 'incorrect-input');
+            });
+            hideFeedback('s4-feedback');
+        }
+
+        // --- PANTALLA 5 ---
+        function generateAct5() {
+            let set = data.act5[Math.floor(Math.random() * data.act5.length)];
+            answers.act5 = set;
+            
+            let htmlS = set.s.map((q, i) => `<div class="flex flex-col md:flex-row md:items-center"><span class="math text-sm md:text-base mb-1 md:mb-0 md:w-3/5">${q.q}</span><input type="text" id="s5-s-${i}" class="md:w-2/5 p-2 border rounded border-gray-300 focus:ring-blue-500"></div>`).join('');
+            document.getElementById('s5-1-container').innerHTML = htmlS;
+
+            let htmlM = set.m.map((q, i) => `<div class="flex flex-col md:flex-row md:items-center"><span class="math text-sm md:text-base mb-1 md:mb-0 md:w-3/5">${q.q}</span><input type="text" id="s5-m-${i}" class="md:w-2/5 p-2 border rounded border-gray-300 focus:ring-blue-500"></div>`).join('');
+            document.getElementById('s5-2-container').innerHTML = htmlM;
+
+            let htmlP = set.p.map((q, i) => `<div class="flex flex-col md:flex-row md:items-center"><span class="math text-sm md:text-base mb-1 md:mb-0 md:w-3/5">${q.q}</span><input type="text" id="s5-p-${i}" class="md:w-2/5 p-2 border rounded border-gray-300 focus:ring-blue-500"></div>`).join('');
+            document.getElementById('s5-3-container').innerHTML = htmlP;
+
+            hideFeedback('s5-feedback');
+        }
+        function correctScreen5() {
+            let allC = true;
+            answers.act5.s.forEach((q, i) => { if(!checkInputValidAnswers(`s5-s-${i}`, q.a)) allC = false; });
+            answers.act5.m.forEach((q, i) => { if(!checkInputValidAnswers(`s5-m-${i}`, q.a)) allC = false; });
+            answers.act5.p.forEach((q, i) => { if(!checkInputValidAnswers(`s5-p-${i}`, q.a)) allC = false; });
+            showFeedback('s5-feedback', allC);
+        }
+        function resetScreen5() {
+            answers.act5.s.forEach((_, i) => resetInput(`s5-s-${i}`));
+            answers.act5.m.forEach((_, i) => resetInput(`s5-m-${i}`));
+            answers.act5.p.forEach((_, i) => resetInput(`s5-p-${i}`));
+            hideFeedback('s5-feedback');
+        }
+
+        // --- PANTALLA 6 ---
+        function loadExample6() {
+            let container = document.getElementById('ex6-content');
+            container.style.opacity = 0;
+            setTimeout(() => {
+                container.innerHTML = data.ex6_visuals[state.currentEx6];
+                document.getElementById('ex6-counter').innerText = state.currentEx6 + 1;
+                container.style.opacity = 1;
+            }, 150);
+        }
+        function nextExample6() {
+            state.currentEx6 = (state.currentEx6 + 1) % data.ex6_visuals.length;
+            loadExample6();
+        }
+
+        function generateAct6() {
+            let set = data.act6[Math.floor(Math.random() * data.act6.length)];
+            answers.act6 = set;
+            let container = document.getElementById('s6-container');
+            container.innerHTML = set.map((q, i) => `
+                <div class="flex flex-col md:flex-row md:items-center">
+                    <label class="math text-lg mb-1 md:mb-0 md:w-1/2">${i+1}) ${q.q}</label>
+                    <input type="text" id="s6-q${i}" class="md:w-1/2 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400">
+                </div>
+            `).join('');
+            hideFeedback('s6-feedback');
+        }
+        function correctScreen6() {
+            let allC = true;
+            answers.act6.forEach((q, i) => { if(!checkInputValidAnswers(`s6-q${i}`, q.a)) allC = false; });
+            showFeedback('s6-feedback', allC);
+        }
+        function resetScreen6() {
+            answers.act6.forEach((_, i) => resetInput(`s6-q${i}`));
+            hideFeedback('s6-feedback');
+        }
+
+        // --- PANTALLA FINAL ---
+        function showFinalScreen() {
+            goToScreen(7);
+            document.getElementById('final-name').innerText = state.name;
+        }
+    </script>
+</body>
+</html>
